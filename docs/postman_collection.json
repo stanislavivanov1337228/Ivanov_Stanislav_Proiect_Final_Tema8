@@ -1,0 +1,11 @@
+{
+ "info":{"name":"MeteoClima API","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+ "variable":[{"key":"baseUrl","value":"http://localhost:8000"},{"key":"token","value":"PASTE_API_TOKEN"}],
+ "item":[
+  {"name":"Localități","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/v1/locations"}},
+  {"name":"Vreme curentă","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/v1/weather?location_id=1"}},
+  {"name":"Arhivă","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/v1/archive?location_id=1"}},
+  {"name":"Alerte","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/v1/alerts"}},
+  {"name":"Creare alertă","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"location_id\":1,\"metric\":\"temperature\",\"operator\":\">\",\"threshold\":30}"},"url":"{{baseUrl}}/api/v1/alerts"}}
+ ]
+}

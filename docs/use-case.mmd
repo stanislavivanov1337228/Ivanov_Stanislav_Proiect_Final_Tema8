@@ -1,0 +1,12 @@
+flowchart TD
+ V[Vizitator] --> A[Autentificare / Înregistrare]
+ U[Utilizator] --> D[Dashboard meteo]
+ U --> L[Selectare localitate]
+ U --> H[Consultare arhivă]
+ U --> I[Import / Export]
+ U --> AL[Configurare alerte]
+ AD[Administrator] --> M[Administrare localități și utilizatori]
+ D --> API[Open-Meteo API]
+ API --> DB[(MySQL)]
+ H --> DB
+ AL --> DB

@@ -1,0 +1,20 @@
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: change-this-root-password
+      MARIADB_DATABASE: meteoclima
+      MARIADB_USER: meteoclima
+      MARIADB_PASSWORD: change-this-db-password
+    ports: ["3307:3306"]
+    volumes: ["dbdata:/var/lib/mysql","./database:/docker-entrypoint-initdb.d:ro"]
+  app:
+    image: php:8.4-cli
+    working_dir: /app
+    volumes: [".:/app"]
+    command: sh -c "docker-php-ext-install pdo_mysql curl && php -S 0.0.0.0:8000 -t public"
+    ports: ["8000:8000"]
+    depends_on: [db]
+volumes:
+  dbdata:
