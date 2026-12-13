@@ -11,12 +11,12 @@ Aplicație PHP 8.4+ pentru monitorizare meteo și arhivă climatică.
 ## Instalare locală (XAMPP)
 1. Instalează PHP 8.4+ și activează `pdo_mysql`, `curl`, `mbstring` în `php.ini`.
 2. Copiază folderul în `C:\xampp\htdocs\Ivanov_Stanislav_Proiect_Final_Tema8`.
-3. Creează baza `meteoclima` în phpMyAdmin și importă `database/schema.sql`, apoi `database/seed.sql`.
+3. Importă o singură dată `database/schema.sql` în phpMyAdmin. Apoi importă `database/seed.sql` (script idempotent) sau folosește baza deja existentă. Nu reimporta schema peste tabele existente.
 4. Copiază `.env.example` în `.env` și completează datele bazei.
-5. În terminal, din folderul proiectului: `composer install`.
+5. În terminal, din folderul proiectului: `composer install`, apoi `php database/migrate.php` pentru migrațiile incrementale.
 6. Rulează `php -S localhost:8000 -t public` din rădăcina proiectului sau configurează Apache cu document root `public/`.
 7. Deschide `http://localhost:8000`.
-8. Cont demo: `admin@meteoclima.local` / `Admin123!` (schimbă parola după prima autentificare).
+8. Cont demo: `admin@meteoclima.local` / `Admin123!` (schimbă parola după prima autentificare). Dacă ai deja utilizatori în baza de date, folosește contul existent.
 
 ## Funcționalități
 - MVC, front controller, rutare parametrizată și Repository PDO.
@@ -25,9 +25,9 @@ Aplicație PHP 8.4+ pentru monitorizare meteo și arhivă climatică.
 - Calcul temperatură resimțită (wind chill / heat index) și punct de rouă.
 - Norme climatice și alerte configurabile.
 - Import/export CSV și JSON; upload CSV cu validare MIME/dimensiune.
-- API REST cu token Bearer, endpoint-uri GET/POST și răspunsuri HTTP.
+- API REST cu token Bearer, endpoint-uri GET/POST și răspunsuri HTTP; verificarea Fetch din dashboard folosește sesiunea autentificată.
 - CSRF, antete de securitate, limitare încercări login, jurnalizare.
-- Teste PHPUnit.
+- Teste PHPUnit pentru calculele meteo și cazuri-limită.
 
 ## API
 Header: `Authorization: Bearer <api_token>`

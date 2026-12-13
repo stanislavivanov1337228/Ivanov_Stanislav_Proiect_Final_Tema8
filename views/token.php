@@ -20,7 +20,7 @@
             <label for="apiToken">Token API</label>
             <div class="inline-form">
                 <input type="text" id="apiToken" value="<?= \App\Core\Security::e($token) ?>" readonly>
-                <button type="button" class="btn btn-primary" onclick="navigator.clipboard.writeText(document.getElementById('apiToken').value).then(() => this.textContent='Copiat!')">
+                <button type="button" class="btn btn-primary" data-copy-token>
                     Copiază
                 </button>
             </div>

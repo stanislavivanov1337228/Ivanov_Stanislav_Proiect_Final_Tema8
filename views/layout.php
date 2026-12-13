@@ -3,6 +3,11 @@
 use App\Core\Security;
 
 $user = $_SESSION['user'] ?? null;
+$currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$isActive = static function (string $path) use ($currentPath): string {
+    if ($path === '/') return $currentPath === '/' ? ' active' : '';
+    return str_starts_with($currentPath, $path) ? ' active' : '';
+};
 ?>
 <!doctype html>
 <html lang="ro">
@@ -31,11 +36,12 @@ $user = $_SESSION['user'] ?? null;
         <nav>
             <small class="nav-label">MENIU PRINCIPAL</small>
 
-            <a href="/" class="nav-link">◫ <span>Dashboard</span></a>
-            <a href="/locations" class="nav-link">⌖ <span>Localități</span></a>
-            <a href="/archive" class="nav-link">▤ <span>Arhivă climatică</span></a>
-            <a href="/import" class="nav-link">⇧ <span>Import date</span></a>
-            <a href="/account/token" class="nav-link">⌘ <span>API Token</span></a>
+            <a href="/" class="nav-link<?= $isActive('/') ?>" <?= $currentPath === '/' ? 'aria-current="page"' : '' ?>>◫ <span>Dashboard</span></a>
+            <a href="/locations" class="nav-link<?= $isActive('/locations') ?>" <?= $isActive('/locations') ? 'aria-current="page"' : '' ?>>⌖ <span>Localități</span></a>
+            <a href="/archive" class="nav-link<?= $isActive('/archive') ?>" <?= $isActive('/archive') ? 'aria-current="page"' : '' ?>>▤ <span>Arhivă climatică</span></a>
+            <a href="/alerts" class="nav-link<?= $isActive('/alerts') ?>" <?= $isActive('/alerts') ? 'aria-current="page"' : '' ?>>◉ <span>Alerte meteo</span></a>
+            <a href="/import" class="nav-link<?= $isActive('/import') ?>" <?= $isActive('/import') ? 'aria-current="page"' : '' ?>>⇧ <span>Import date</span></a>
+            <a href="/account/token" class="nav-link<?= $isActive('/account/token') ?>" <?= $isActive('/account/token') ? 'aria-current="page"' : '' ?>>⌘ <span>API Token</span></a>
         </nav>
 
         <div class="sidebar-bottom">
@@ -73,7 +79,7 @@ $user = $_SESSION['user'] ?? null;
         </header>
 
         <?php if (!empty($_SESSION['flash'])): ?>
-            <div class="flash">
+            <div class="flash" role="status">
                 <?= Security::e($_SESSION['flash']) ?>
             </div>
             <?php unset($_SESSION['flash']); ?>
@@ -91,6 +97,6 @@ $user = $_SESSION['user'] ?? null;
     </main>
 </div>
 
-<script src="/assets/app.js"></script>
+<script src="/assets/app.js" defer></script>
 </body>
 </html>

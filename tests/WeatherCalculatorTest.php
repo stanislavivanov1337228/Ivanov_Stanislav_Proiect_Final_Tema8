@@ -20,4 +20,6 @@ final class WeatherCalculatorTest extends TestCase {
  public function testAggregateNegativeValues(): void {$this->assertSame(-5,WeatherCalculator::monthlyAggregate([-5,-2,-3])['min']);}
  public function testComparisonDifference(): void {$this->assertSame(2.5,WeatherCalculator::compareWithNormal(12.5,10)['difference']);}
  public function testDewPointReturnsRoundedFloat(): void {$this->assertIsFloat(WeatherCalculator::dewPoint(21.2,55));}
+ public function testDetectsOutOfRangeHumidityWithArrayAny(): void {$this->assertTrue(WeatherCalculator::hasOutOfRangeHumidity([['humidity'=>50],['humidity'=>120]]));}
+ public function testAcceptsValidHumidityReadings(): void {$this->assertFalse(WeatherCalculator::hasOutOfRangeHumidity([['humidity'=>50],['humidity'=>100]]));}
 }

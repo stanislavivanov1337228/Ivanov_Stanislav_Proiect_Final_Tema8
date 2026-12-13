@@ -16,5 +16,13 @@ final class WeatherRepository {
    ON DUPLICATE KEY UPDATE temp_min=VALUES(temp_min),temp_max=VALUES(temp_max),temp_avg=VALUES(temp_avg),humidity_avg=VALUES(humidity_avg),precipitation_sum=VALUES(precipitation_sum),readings_count=VALUES(readings_count)");
   $s->execute([$locationId,$date]);
  }
- public function archive(int $locationId): array {$s=$this->db->prepare('SELECT * FROM daily_aggregates WHERE location_id=? ORDER BY day_date DESC LIMIT 90');$s->execute([$locationId]);return $s->fetchAll();}
+ public function archive(int $locationId, int $limit = 20, int $offset = 0, string $sort = 'day_date'): array {
+  $allowed = ['day_date','temp_avg','temp_min','temp_max','precipitation_sum'];
+  if (!in_array($sort, $allowed, true)) $sort = 'day_date';
+  $sql = "SELECT * FROM daily_aggregates WHERE location_id=? ORDER BY {$sort} DESC LIMIT ? OFFSET ?";
+  $s=$this->db->prepare($sql);$s->bindValue(1,$locationId,PDO::PARAM_INT);$s->bindValue(2,$limit,PDO::PARAM_INT);$s->bindValue(3,$offset,PDO::PARAM_INT);$s->execute();return $s->fetchAll();
+ }
+ public function countArchive(int $locationId): int {
+  $s=$this->db->prepare('SELECT COUNT(*) FROM daily_aggregates WHERE location_id=?');$s->execute([$locationId]);return (int)$s->fetchColumn();
+ }
 }

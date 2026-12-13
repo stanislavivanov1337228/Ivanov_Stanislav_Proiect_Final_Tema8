@@ -44,8 +44,38 @@ final class DashboardController extends Controller
         ]);
     }
 
+
+    public function fetchLatest(): never
+    {
+        if (empty($_SESSION['user'])) {
+            $this->json(['error' => 'Autentificarea este necesară pentru această verificare.'], 401);
+        }
+
+        $id = filter_input(INPUT_GET, 'location_id', FILTER_VALIDATE_INT);
+        if (!$id || $id < 1) {
+            $this->json(['error' => 'ID-ul localității este invalid.'], 422);
+        }
+
+        $location = (new LocationRepository(Database::connection()))->find($id);
+        if (!$location) {
+            $this->json(['error' => 'Localitatea solicitată nu există.'], 404);
+        }
+
+        $reading = (new WeatherRepository(Database::connection()))->latest($id);
+        if (!$reading) {
+            $this->json(['error' => 'Nu există încă date arhivate pentru această localitate. Actualizează datele meteo mai întâi.'], 404);
+        }
+
+        $this->json([
+            'message' => 'Datele au fost preluate cu succes.',
+            'location' => $location['name'],
+            'data' => $reading,
+        ]);
+    }
+
     public function refresh(): void
     {
+        \App\Core\Security::verifyCsrf();
         if (empty($_SESSION['user'])) {
             http_response_code(401);
             exit('Autentificare necesară.');

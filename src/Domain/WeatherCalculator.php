@@ -22,6 +22,11 @@ final class WeatherCalculator {
   $difference=round($actual-$normal,2);
   return ['difference'=>$difference,'status'=>$difference>0?'peste normă':($difference<0?'sub normă':'în limitele normei')];
  }
+ public static function hasOutOfRangeHumidity(array $readings): bool {
+  return array_any($readings, static fn(array $reading): bool =>
+   isset($reading['humidity']) && ((float)$reading['humidity'] < 0 || (float)$reading['humidity'] > 100)
+  );
+ }
  public static function monthlyAggregate(array $values): array {
   if($values===[]) throw new \InvalidArgumentException('Lista de valori este goală.');
   return ['min'=>min($values),'max'=>max($values),'avg'=>round(array_sum($values)/count($values),2),'count'=>count($values)];

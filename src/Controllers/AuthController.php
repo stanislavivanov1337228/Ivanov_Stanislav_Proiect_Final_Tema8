@@ -15,6 +15,7 @@ final class AuthController extends Controller {
   session_regenerate_id(true);$_SESSION['user']=['id'=>$u['id'],'name'=>$u['name'],'email'=>$u['email'],'role'=>$u['role']];
   if(isset($_POST['remember'])){$token=bin2hex(random_bytes(32));$hash=hash('sha256',$token);$expires=date('Y-m-d H:i:s',time()+60*60*24*30);
    $db=Database::connection();$db->prepare('INSERT INTO remember_tokens(user_id,token_hash,expires_at) VALUES(?,?,?)')->execute([$u['id'],$hash,$expires]);
+   $_SESSION['remember_token_hash']=$hash;
    setcookie('remember_token',$token,['expires'=>time()+60*60*24*30,'httponly'=>true,'secure'=>!empty($_SERVER['HTTPS']),'samesite'=>'Lax','path'=>'/']);}
   header('Location: /');exit;
  }
@@ -25,5 +26,13 @@ final class AuthController extends Controller {
   $db=Database::connection();$s=$db->prepare('INSERT INTO users(name,email,password,role) VALUES(?,?,?,?)');$s->execute([$name,$email,password_hash($pass,PASSWORD_DEFAULT),'user']);
   header('Location: /login');exit;
  }
- public function logout(): void {Security::verifyCsrf();$_SESSION=[];session_regenerate_id(true);setcookie('remember_token','',['expires'=>time()-3600,'path'=>'/']);header('Location: /login');exit;}
+ public function logout(): void {
+  Security::verifyCsrf();
+  $hash=$_SESSION['remember_token_hash']??null;
+  if($hash){Database::connection()->prepare('DELETE FROM remember_tokens WHERE token_hash=?')->execute([$hash]);}
+  $_SESSION=[];
+  session_regenerate_id(true);
+  setcookie('remember_token','',['expires'=>time()-3600,'httponly'=>true,'secure'=>!empty($_SERVER['HTTPS']),'samesite'=>'Lax','path'=>'/']);
+  header('Location: /login');exit;
+ }
 }

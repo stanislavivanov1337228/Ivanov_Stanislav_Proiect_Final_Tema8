@@ -4,11 +4,4 @@
 !/storage/.gitkeep
 /phpunit-cache/
 /.phpunit.cache
-/logs/*
-!/logs/.gitkeep
-/export/*
-!/export/.gitkeep
-*.log
-.DS_Store
-Thumbs.db
-/.phpunit-cache/
+.phpunit-cache/

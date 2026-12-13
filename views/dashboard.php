@@ -4,6 +4,12 @@
 <form method="get" action="/" class="inline-form"><select name="location_id"><?php foreach($locations as $l): ?><option value="<?= (int)$l['id'] ?>" <?= $selected&&$selected['id']==$l['id']?'selected':'' ?>><?= \App\Core\Security::e($l['name']) ?></option><?php endforeach; ?></select><button class="btn btn-primary">Afișează</button></form></div>
 <?php if($selected): ?><div class="weather-head"><div><span class="eyebrow">LOCALITATE SELECTATĂ</span><h2><?= \App\Core\Security::e($selected['name']) ?>, <?= \App\Core\Security::e($selected['country']) ?></h2><p><?= $selected['latitude'] ?>° N · <?= $selected['longitude'] ?>° E</p></div>
 <?php if(!empty($_SESSION['user'])): ?><form method="post" action="/refresh"><input type="hidden" name="_csrf" value="<?= \App\Core\Security::csrfToken() ?>"><input type="hidden" name="location_id" value="<?= (int)$selected['id'] ?>"><button class="btn btn-primary">↻ Actualizează datele</button></form><?php else: ?><a class="btn btn-primary" href="/login">Autentifică-te pentru actualizare</a><?php endif; ?></div><?php endif; ?>
+<?php if($selected && !empty($_SESSION['user'])): ?>
+<div class="fetch-panel panel" data-fetch-panel data-location-id="<?= (int)$selected['id'] ?>">
+  <div><span class="eyebrow">VERIFICARE LIVE</span><h3>Verifică datele prin Fetch</h3><p>Solicită ultima citire salvată folosind sesiunea autentificată.</p></div>
+  <div class="fetch-actions"><span class="fetch-status" data-fetch-status role="status">Pregătit pentru verificare</span><button type="button" class="btn btn-primary" data-fetch-button>Verifică datele</button></div>
+</div>
+<?php endif; ?>
 <?php if($reading): ?><div class="metric-grid">
 <div class="metric-card featured"><span>Temperatură</span><strong><?= number_format((float)$reading['temperature'],1) ?>°</strong><small>Resimțită <?= number_format((float)$reading['feels_like'],1) ?>°C</small><div class="metric-icon">☀</div></div>
 <div class="metric-card"><span>Umiditate</span><strong><?= (int)$reading['humidity'] ?>%</strong><small>Umiditate relativă</small><div class="metric-icon">◌</div></div>
